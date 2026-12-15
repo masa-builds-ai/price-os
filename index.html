@@ -1,0 +1,1691 @@
+
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fa" id="themeColor">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>PRICE OS</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ color-scheme:light;
+ --bg:#f5f7fa;
+ --card:#ffffff;
+ --input:#f8fafc;
+ --text:#182437;
+ --muted:#718096;
+ --line:#dce3ec;
+ --accent:#315eaa;
+ --soft:#eaf1fc;
+ --danger:#b84141;
+ --green:#27855a;
+ --orange:#a66b17;
+}
+html[data-theme="dark"]{
+ color-scheme:dark;
+ --bg:#0c1421;
+ --card:#152031;
+ --input:#101b2b;
+ --text:#eef4ff;
+ --muted:#a9b8cc;
+ --line:#2b3a50;
+ --accent:#87aeff;
+ --soft:#1e3150;
+ --danger:#ff9292;
+ --green:#7bd7a5;
+ --orange:#efc478;
+}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ line-height:1.5;
+}
+main{
+ max-width:600px;
+ margin:auto;
+ padding:24px 16px calc(48px + env(safe-area-inset-bottom));
+}
+header{
+ display:flex;
+ align-items:flex-start;
+ justify-content:space-between;
+ gap:8px;
+ margin-bottom:20px;
+}
+h1{margin:0;font-size:29px;letter-spacing:1px;line-height:1.2}
+h2{font-size:19px;margin:0 0 12px}
+h3{font-size:16px;margin:0;overflow-wrap:anywhere}
+p{margin:0}
+.subtitle{font-size:13px;color:var(--muted);margin-top:5px}
+.version{font-size:11px;color:var(--muted);margin-top:5px}
+.controls{display:flex;gap:6px;flex-shrink:0}
+button,input,select,textarea{font:inherit}
+button{
+ color:var(--text);
+ background:var(--input);
+ border:1px solid var(--line);
+ border-radius:10px;
+ min-height:44px;
+ padding:10px 12px;
+ cursor:pointer;
+ touch-action:manipulation;
+}
+button:active{opacity:.75}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,
+textarea:focus-visible,a:focus-visible,summary:focus-visible{
+ outline:2px solid var(--accent);
+ outline-offset:2px;
+}
+.pill{
+ border-radius:999px;
+ min-height:34px;
+ padding:6px 11px;
+ font-size:12px;
+ white-space:nowrap;
+}
+.card{
+ background:var(--card);
+ border:1px solid var(--line);
+ border-radius:15px;
+ padding:16px;
+ margin-bottom:14px;
+}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:8px;
+ margin-bottom:14px;
+}
+.stat{
+ min-width:0;
+ background:var(--card);
+ border:1px solid var(--line);
+ border-radius:13px;
+ padding:13px 11px;
+}
+.number{
+ font-size:25px;
+ font-weight:750;
+ font-variant-numeric:tabular-nums;
+ overflow-wrap:anywhere;
+}
+.stat-label{font-size:11px;color:var(--muted);margin-top:5px}
+.muted{font-size:12px;color:var(--muted)}
+.hint{
+ font-size:12px;
+ color:var(--muted);
+ line-height:1.7;
+ margin:8px 0;
+}
+nav{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:4px;
+ padding:4px;
+ background:var(--card);
+ border:1px solid var(--line);
+ border-radius:13px;
+ margin-bottom:14px;
+}
+nav button{
+ background:transparent;
+ border-color:transparent;
+ font-size:12px;
+ min-height:40px;
+ padding:7px 3px;
+}
+nav button.active{
+ color:var(--accent);
+ background:var(--soft);
+ font-weight:700;
+}
+label{
+ display:block;
+ margin:13px 0 6px;
+ color:var(--muted);
+ font-size:12px;
+ font-weight:600;
+}
+input,select,textarea{
+ width:100%;
+ min-width:0;
+ min-height:45px;
+ padding:11px 12px;
+ background:var(--input);
+ border:1px solid var(--line);
+ border-radius:10px;
+ color:var(--text);
+ font-size:16px;
+}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+textarea{min-height:85px;resize:vertical}
+select{
+ appearance:none;
+ -webkit-appearance:none;
+ padding-right:32px;
+ background-image:linear-gradient(45deg,transparent 50%,var(--text) 50%),
+ linear-gradient(135deg,var(--text) 50%,transparent 50%);
+ background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;
+ background-size:6px 6px,6px 6px;
+ background-repeat:no-repeat;
+}
+.primary{
+ background:var(--text);
+ color:var(--bg);
+ border-color:var(--text);
+ font-weight:700;
+}
+.full{width:100%;margin-top:12px}
+.grid2{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:8px;
+}
+.grid3{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:6px;
+}
+.row{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--accent);font-size:13px;padding:5px 0}
+.entry{
+ border:1px solid var(--line);
+ background:var(--card);
+ border-radius:13px;
+ padding:14px;
+ margin-top:10px;
+}
+.entry-head{
+ display:flex;
+ justify-content:space-between;
+ align-items:flex-start;
+ gap:8px;
+}
+.entry-head>div{min-width:0}
+.meta{
+ font-size:12px;
+ color:var(--muted);
+ margin-top:4px;
+ overflow-wrap:anywhere;
+}
+.price{
+ font-size:29px;
+ font-weight:800;
+ letter-spacing:-.6px;
+ font-variant-numeric:tabular-nums;
+ margin-top:10px;
+ overflow-wrap:anywhere;
+}
+.original{
+ text-decoration:line-through;
+ color:var(--muted);
+ font-size:13px;
+}
+.green{color:var(--green)}
+.danger{color:var(--danger)}
+.orange{color:var(--orange)}
+.chip{
+ display:inline-block;
+ padding:4px 9px;
+ border-radius:999px;
+ font-size:11px;
+ color:var(--accent);
+ background:var(--soft);
+ margin:4px 3px 0 0;
+ max-width:100%;
+ overflow-wrap:anywhere;
+}
+.chip.status{
+ margin:0;
+ white-space:nowrap;
+}
+.note{
+ font-size:13px;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ margin:9px 0;
+}
+.actions{
+ display:flex;
+ flex-wrap:wrap;
+ gap:6px;
+ margin-top:12px;
+}
+.actions button{
+ flex:1;
+ min-height:36px;
+ font-size:12px;
+ padding:8px 10px;
+}
+.review{
+ background:var(--input);
+ padding:12px;
+ border-radius:10px;
+ margin-top:12px;
+}
+.review-title{
+ font-size:14px;
+ font-weight:700;
+ color:var(--orange);
+ margin-bottom:5px;
+}
+.history{
+ font-size:12px;
+ padding:9px 0;
+ border-bottom:1px solid var(--line);
+ overflow-wrap:anywhere;
+}
+.history:last-child{border-bottom:0}
+.empty{
+ color:var(--muted);
+ font-size:13px;
+ text-align:center;
+ padding:22px 6px;
+ line-height:1.8;
+}
+a{
+ color:var(--accent);
+ overflow-wrap:anywhere;
+ font-size:13px;
+}
+#warning{
+ border-color:var(--danger);
+ color:var(--danger);
+ white-space:pre-wrap;
+}
+#toast{
+ position:fixed;
+ left:50%;
+ bottom:calc(20px + env(safe-area-inset-bottom));
+ transform:translateX(-50%);
+ max-width:calc(100% - 32px);
+ width:max-content;
+ padding:12px 18px;
+ border-radius:12px;
+ background:var(--text);
+ color:var(--bg);
+ font-size:13px;
+ text-align:center;
+ z-index:100;
+}
+footer{
+ text-align:center;
+ color:var(--muted);
+ font-size:12px;
+ margin-top:28px;
+ line-height:1.8;
+}
+[hidden]{display:none!important}
+@media(max-width:430px){
+ main{padding:18px 14px calc(38px + env(safe-area-inset-bottom))}
+ header{margin-bottom:14px}
+ h1{font-size:27px}
+ .card{padding:14px}
+ .number{font-size:23px}
+ .price{font-size:26px}
+ label{margin:10px 0 5px}
+}
+@media(max-width:360px){
+ h1{font-size:24px}
+ .pill{padding:6px 8px}
+ .number{font-size:21px}
+ nav button{font-size:11px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div>
+  <h1>PRICE OS</h1>
+  <p class="subtitle">Track. Reflect. Decide.</p>
+  <p class="version">v1.0.0</p>
+ </div>
+ <div class="controls">
+  <button class="pill" id="langBtn">EN</button>
+  <button class="pill" id="themeBtn">ダーク</button>
+ </div>
+</header>
+
+<section id="warning" class="card" hidden></section>
+
+<div class="stats">
+ <div class="stat">
+  <div class="number" id="pendingCount">0</div>
+  <div class="stat-label" data-t="pendingCount"></div>
+ </div>
+ <div class="stat">
+  <div class="number" id="pendingTotal">¥0</div>
+  <div class="stat-label" data-t="pendingTotal"></div>
+ </div>
+ <div class="stat">
+  <div class="number orange" id="reviewCount">0</div>
+  <div class="stat-label" data-t="reviewCount"></div>
+ </div>
+ <div class="stat">
+  <div class="number green" id="skippedTotal">¥0</div>
+  <div class="stat-label" data-t="skippedTotal"></div>
+ </div>
+</div>
+
+<nav id="nav">
+ <button data-page="add" data-t="add"></button>
+ <button data-page="review" data-t="review"></button>
+ <button data-page="list" data-t="items"></button>
+ <button data-page="settings" data-t="settings"></button>
+</nav>
+
+<section id="addPage" class="page">
+ <div class="card">
+  <h2 id="formTitle"></h2>
+  <p class="hint" data-t="addHint"></p>
+  <form id="itemForm">
+   <label for="name" data-t="name"></label>
+   <input id="name" required maxlength="250" data-p="namePlaceholder">
+
+   <label for="current" data-t="current"></label>
+   <input id="current" type="number" inputmode="numeric"
+    min="0" max="999999999" step="1" required>
+
+   <div class="grid2">
+    <div>
+     <label for="original" data-t="original"></label>
+     <input id="original" type="number" inputmode="numeric"
+      min="0" max="999999999" step="1">
+    </div>
+    <div>
+     <label for="target" data-t="target"></label>
+     <input id="target" type="number" inputmode="numeric"
+      min="0" max="999999999" step="1">
+    </div>
+   </div>
+
+   <label for="desire" data-t="desire"></label>
+   <select id="desire"></select>
+
+   <button class="primary full" type="submit" id="saveBtn"></button>
+
+   <details id="moreFields">
+    <summary data-t="more"></summary>
+
+    <label for="store" data-t="store"></label>
+    <input id="store" maxlength="200" data-p="storePlaceholder">
+
+    <label for="category" data-t="category"></label>
+    <input id="category" maxlength="100" list="categories"
+     data-p="categoryPlaceholder">
+    <datalist id="categories"></datalist>
+
+    <label for="url" data-t="url"></label>
+    <input id="url" type="url" maxlength="2000"
+     inputmode="url" placeholder="https://">
+
+    <label for="reason" data-t="reason"></label>
+    <textarea id="reason" maxlength="3000"
+     data-p="reasonPlaceholder"></textarea>
+
+    <label for="memo" data-t="memo"></label>
+    <textarea id="memo" maxlength="5000"></textarea>
+   </details>
+
+   <button id="cancelEdit" type="button" class="full"
+    data-t="cancel" hidden></button>
+  </form>
+ </div>
+ <div class="card">
+  <h2 data-t="morningTitle"></h2>
+  <p class="hint" data-t="morningHint"></p>
+  <button class="full" data-action="openReview"
+   data-t="openReview"></button>
+ </div>
+</section>
+
+<section id="reviewPage" class="page" hidden>
+ <div class="card">
+  <h2 data-t="morningTitle"></h2>
+  <p class="hint" data-t="morningHint"></p>
+  <div id="reviewList"></div>
+ </div>
+ <div class="card">
+  <h2 data-t="waiting"></h2>
+  <p class="hint" data-t="waitingHint"></p>
+  <div id="waitingList"></div>
+ </div>
+</section>
+
+<section id="listPage" class="page" hidden>
+ <div class="card">
+  <h2 data-t="items"></h2>
+  <input id="search" type="search" data-p="searchPlaceholder">
+  <div class="grid2">
+   <div>
+    <label for="filter" data-t="status"></label>
+    <select id="filter"></select>
+   </div>
+   <div>
+    <label for="sort" data-t="sort"></label>
+    <select id="sort"></select>
+   </div>
+  </div>
+  <p id="resultCount" class="hint"></p>
+  <div id="itemList"></div>
+ </div>
+</section>
+
+<section id="settingsPage" class="page" hidden>
+ <div class="card">
+  <h2 data-t="backup"></h2>
+  <p class="hint" data-t="backupHint"></p>
+  <div class="grid2">
+   <button data-action="export" data-t="export"></button>
+   <button data-action="import" data-t="import"></button>
+  </div>
+  <input type="file" id="importFile" accept=".json,application/json" hidden>
+ </div>
+ <div class="card">
+  <h2 data-t="about"></h2>
+  <p class="hint" data-t="aboutText"></p>
+  <p class="hint" data-t="privacy"></p>
+  <p class="hint" data-t="skipNotice"></p>
+ </div>
+</section>
+
+<footer>
+ PRICE OS<br>
+ 100 Days of Building<br>
+ Build. Learn. Repeat.
+</footer>
+</main>
+
+<div id="toast" role="status" hidden></div>
+
+<script>
+"use strict";
+
+const KEY="price_os_v1";
+const VERSION="1.0.0";
+const $=id=>document.getElementById(id);
+
+const TEXT={
+ ja:{
+  pendingCount:"検討中の商品",
+  pendingTotal:"検討中の合計",
+  reviewCount:"レビュー対象",
+  skippedTotal:"見送り時の合計額",
+  add:"追加",
+  review:"レビュー",
+  items:"商品一覧",
+  settings:"設定",
+  addTitle:"商品を追加",
+  editTitle:"商品を編集",
+  addHint:"気になる商品を記録して、購入する前に一晩考えましょう。",
+  name:"商品名",
+  namePlaceholder:"商品名を入力",
+  current:"現在価格（円）",
+  original:"通常価格（円）",
+  target:"目標価格（円）",
+  desire:"欲しい度",
+  desire1:"1 — あまり必要ない",
+  desire2:"2 — 少し気になる",
+  desire3:"3 — 検討したい",
+  desire4:"4 — かなり欲しい",
+  desire5:"5 — すぐ買いたい",
+  more:"店舗・URL・購入理由など",
+  store:"店舗",
+  storePlaceholder:"店舗名",
+  category:"カテゴリ",
+  categoryPlaceholder:"本、衣類、家電など",
+  url:"商品URL",
+  reason:"購入したい理由",
+  reasonPlaceholder:"なぜ欲しいのか？ 本当に必要か？",
+  memo:"メモ",
+  save:"商品を保存",
+  update:"変更を保存",
+  cancel:"キャンセル",
+  morningTitle:"翌朝レビュー",
+  morningHint:"翌日の朝5時以降に、もう一度価格と必要性を確認してから判断しましょう。",
+  openReview:"レビューを開く",
+  waiting:"レビュー待ち",
+  waitingHint:"次回のレビュー時刻まで待機している商品です。",
+  searchPlaceholder:"商品名・店舗・カテゴリを検索",
+  status:"ステータス",
+  sort:"並び替え",
+  all:"すべて",
+  pending:"検討中",
+  bought:"購入済み",
+  skipped:"見送り",
+  newest:"登録が新しい順",
+  oldest:"登録が古い順",
+  low:"価格が安い順",
+  high:"価格が高い順",
+  targetFirst:"目標価格達成を優先",
+  empty:"まだ商品がありません。",
+  noReview:"現在レビュー対象の商品はありません。",
+  noWaiting:"レビュー待ちの商品はありません。",
+  noResults:"該当する商品がありません。",
+  count:"件",
+  targetReached:"目標価格達成",
+  targetRemaining:"目標価格まで",
+  discount:"値下げ",
+  priceIncrease:"通常価格より高い",
+  initialDesire:"登録時の欲しい度",
+  previousDesire:"前回の欲しい度",
+  reviewDesire:"今回の欲しい度",
+  reviewPrice:"現在の価格（円）",
+  reviewReason:"判断の理由（任意）",
+  reviewQuestion:"一晩考えても、本当に必要ですか？",
+  buy:"購入",
+  hold:"保留",
+  skip:"見送り",
+  reopen:"再検討",
+  edit:"編集",
+  delete:"削除",
+  productLink:"商品ページを開く",
+  priceHistory:"価格履歴",
+  decisionHistory:"判断履歴",
+  nextReview:"次回レビュー",
+  registered:"登録",
+  edited:"編集",
+  saved:"保存しました",
+  reviewed:"判断を記録しました",
+  deleted:"削除しました",
+  reopened:"再検討に戻しました",
+  desireChange:"欲しい度の変化",
+  backup:"バックアップ",
+  backupHint:"全商品・価格履歴・判断履歴・設定をJSON形式で保存できます。",
+  export:"書き出し",
+  import:"復元",
+  about:"PRICE OSについて",
+  aboutText:"価格と購入したい理由を記録し、一晩考えることで、より納得できる購入判断を支援します。価格はすべて円で手動入力します。",
+  privacy:"商品情報やメモは端末内に保存されます。クラウド同期・自動価格取得・通知機能はありません。",
+  skipNotice:"見送り時の合計額は判断時の価格の合計であり、実際の貯金額ではありません。",
+  confirmDelete:"この商品とすべての履歴を削除しますか？",
+  confirmBuy:"購入済みとして記録しますか？",
+  confirmImport:"現在のデータをバックアップファイルの内容で置き換えますか？ 先に現在のデータを書き出すことをおすすめします。",
+  importSuccess:"データを復元しました",
+  invalidFile:"PRICE OSの有効なバックアップではありません。",
+  storageError:"保存できませんでした。端末の空き容量やブラウザ設定を確認してください。",
+  loadError:"保存済みデータを読み込めませんでした。上書きを防ぐため編集を停止しています。正常なバックアップから復元してください。",
+  invalidPrice:"有効な価格を入力してください。",
+  invalidUrl:"http:// または https:// から始まるURLを入力してください。",
+  invalidName:"商品名を入力してください。",
+  exportSuccess:"バックアップを作成しました",
+  books:"本",
+  clothes:"衣類",
+  food:"食品",
+  electronics:"家電",
+  daily:"日用品",
+  other:"その他"
+ },
+ en:{
+  pendingCount:"Pending items",
+  pendingTotal:"Pending total",
+  reviewCount:"Ready for review",
+  skippedTotal:"Skipped value",
+  add:"Add",
+  review:"Review",
+  items:"Items",
+  settings:"Settings",
+  addTitle:"Add an item",
+  editTitle:"Edit item",
+  addHint:"Save something you want and sleep on it before buying.",
+  name:"Product name",
+  namePlaceholder:"Enter a product name",
+  current:"Current price (JPY)",
+  original:"Original price (JPY)",
+  target:"Target price (JPY)",
+  desire:"Desire level",
+  desire1:"1 — Hardly need it",
+  desire2:"2 — Slightly interested",
+  desire3:"3 — Considering it",
+  desire4:"4 — Really want it",
+  desire5:"5 — Want it now",
+  more:"Store, URL, purchase reason and more",
+  store:"Store",
+  storePlaceholder:"Store name",
+  category:"Category",
+  categoryPlaceholder:"Books, clothing, electronics...",
+  url:"Product URL",
+  reason:"Reason for buying",
+  reasonPlaceholder:"Why do I want it? Do I really need it?",
+  memo:"Notes",
+  save:"Save item",
+  update:"Save changes",
+  cancel:"Cancel",
+  morningTitle:"Morning Review",
+  morningHint:"Review the price and whether you still need the item after 5 AM the next day.",
+  openReview:"Open review",
+  waiting:"Waiting for review",
+  waitingHint:"These items are waiting for their next review.",
+  searchPlaceholder:"Search products, stores or categories",
+  status:"Status",
+  sort:"Sort by",
+  all:"All",
+  pending:"Pending",
+  bought:"Purchased",
+  skipped:"Skipped",
+  newest:"Newest first",
+  oldest:"Oldest first",
+  low:"Lowest price",
+  high:"Highest price",
+  targetFirst:"Target reached first",
+  empty:"No items yet.",
+  noReview:"No items ready for review.",
+  noWaiting:"No items waiting for review.",
+  noResults:"No matching items.",
+  count:"items",
+  targetReached:"Target price reached",
+  targetRemaining:"Above target by",
+  discount:"Discount",
+  priceIncrease:"Above original price",
+  initialDesire:"Initial desire",
+  previousDesire:"Previous desire",
+  reviewDesire:"Current desire level",
+  reviewPrice:"Current price (JPY)",
+  reviewReason:"Reason for decision (optional)",
+  reviewQuestion:"After sleeping on it, do you still need this?",
+  buy:"Buy",
+  hold:"Wait",
+  skip:"Skip",
+  reopen:"Reconsider",
+  edit:"Edit",
+  delete:"Delete",
+  productLink:"Open product page",
+  priceHistory:"Price history",
+  decisionHistory:"Decision history",
+  nextReview:"Next review",
+  registered:"Added",
+  edited:"Edited",
+  saved:"Saved",
+  reviewed:"Decision recorded",
+  deleted:"Deleted",
+  reopened:"Returned to pending",
+  backup:"Backup",
+  backupHint:"Export all items, price history, decisions and preferences as JSON.",
+  export:"Export",
+  import:"Restore",
+  about:"About PRICE OS",
+  aboutText:"Track prices and purchase reasons, then sleep on your decisions. All prices are entered manually in Japanese yen.",
+  privacy:"Product data and notes are stored locally. Cloud sync, automatic price tracking and notifications are not included.",
+  skipNotice:"Skipped value is the total price at the time of skipping, not actual money saved.",
+  confirmDelete:"Delete this item and all its history?",
+  confirmBuy:"Mark this item as purchased?",
+  confirmImport:"Replace your current data with this backup? Exporting your current data first is recommended.",
+  importSuccess:"Backup restored",
+  invalidFile:"This is not a valid PRICE OS backup.",
+  storageError:"Unable to save. Check your device storage and browser settings.",
+  loadError:"Stored data could not be loaded. Editing is disabled to prevent overwriting. Restore a valid backup.",
+  invalidPrice:"Enter a valid price.",
+  invalidUrl:"Enter a URL beginning with http:// or https://.",
+  invalidName:"Enter a product name.",
+  exportSuccess:"Backup created",
+  books:"Books",
+  clothes:"Clothing",
+  food:"Food",
+  electronics:"Electronics",
+  daily:"Household",
+  other:"Other"
+ }
+};
+
+function fresh(){
+ return{
+  schema:1,
+  app:"PRICE OS",
+  items:[],
+  lang:"ja",
+  theme:"light"
+ };
+}
+
+let state=fresh();
+let locked=false;
+let page="add";
+let editId=null;
+let toastTimer=null;
+let reviewDrafts=new Map();
+
+const statusValues=["pending","bought","skipped"];
+const decisionValues=["pending","bought","skipped","hold","reopen"];
+
+function validDate(s){
+ return typeof s==="string"&&Number.isFinite(Date.parse(s));
+}
+
+function validPrice(n){
+ return Number.isSafeInteger(n)&&n>=0&&n<=999999999;
+}
+
+function validRating(n){
+ return Number.isInteger(n)&&n>=1&&n<=5;
+}
+
+function safeUrl(value){
+ if(!value)return "";
+ try{
+  const u=new URL(value);
+  return ["http:","https:"].includes(u.protocol)?u.href:"";
+ }catch{
+  return "";
+ }
+}
+
+function validState(s){
+ if(!s||s.schema!==1||s.app!=="PRICE OS"||
+    !Array.isArray(s.items)||
+    !["ja","en"].includes(s.lang)||
+    !["light","dark"].includes(s.theme))return false;
+
+ const ids=new Set();
+
+ for(const x of s.items){
+  if(!x||typeof x.id!=="string"||
+     !/^[A-Za-z0-9_-]{1,100}$/.test(x.id)||
+     ids.has(x.id))return false;
+
+  ids.add(x.id);
+
+  if(typeof x.name!=="string"||!x.name.trim()||
+     x.name.length>250)return false;
+
+  for(const k of ["store","category","url","reason","memo"]){
+   if(typeof x[k]!=="string")return false;
+  }
+
+  if(x.url&&!safeUrl(x.url))return false;
+
+  if(!validPrice(x.current)||
+     !(x.original===null||validPrice(x.original))||
+     !(x.target===null||validPrice(x.target))||
+     !validRating(x.initialDesire)||
+     !validRating(x.desire)||
+     !statusValues.includes(x.status)||
+     !validDate(x.createdAt)||
+     !validDate(x.updatedAt)||
+     !validDate(x.reviewAt)||
+     !(x.decisionPrice===null||validPrice(x.decisionPrice))||
+     !Array.isArray(x.priceHistory)||
+     !Array.isArray(x.decisions))return false;
+
+  if(x.status==="skipped"&&x.decisionPrice===null)return false;
+
+  if(!x.priceHistory.every(h=>h&&
+    validDate(h.at)&&validPrice(h.price)))return false;
+
+  if(!x.decisions.every(h=>h&&
+    validDate(h.at)&&
+    validPrice(h.price)&&
+    validRating(h.desire)&&
+    decisionValues.includes(h.action)&&
+    typeof h.reason==="string"))return false;
+ }
+
+ return true;
+}
+
+try{
+ const raw=localStorage.getItem(KEY);
+ if(raw!==null){
+  const data=JSON.parse(raw);
+  if(!validState(data))throw new Error("Invalid state");
+  state=data;
+ }
+}catch{
+ locked=true;
+}
+
+function t(key){
+ return TEXT[state.lang][key]||key;
+}
+
+function esc(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ })[c]);
+}
+
+function clone(value){
+ return JSON.parse(JSON.stringify(value));
+}
+
+function now(){
+ return new Date().toISOString();
+}
+
+function nextMorning(){
+ const d=new Date();
+ d.setDate(d.getDate()+1);
+ d.setHours(5,0,0,0);
+ return d.toISOString();
+}
+
+function money(n){
+ return new Intl.NumberFormat(
+  state.lang==="ja"?"ja-JP":"en-US",
+  {
+   style:"currency",
+   currency:"JPY",
+   maximumFractionDigits:0
+  }
+ ).format(n);
+}
+
+function fmtDate(value){
+ return new Intl.DateTimeFormat(
+  state.lang==="ja"?"ja-JP":"en-US",
+  {
+   year:"numeric",
+   month:"short",
+   day:"numeric",
+   hour:"2-digit",
+   minute:"2-digit",
+   hourCycle:"h23"
+  }
+ ).format(new Date(value));
+}
+
+function localStamp(){
+ const d=new Date();
+ const p=n=>String(n).padStart(2,"0");
+ return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+
+ p(d.getDate())+"-"+p(d.getHours())+
+ p(d.getMinutes())+p(d.getSeconds());
+}
+
+function id(){
+ if(globalThis.crypto&&crypto.randomUUID){
+  return crypto.randomUUID();
+ }
+ return Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
+}
+
+function toast(message){
+ $("toast").textContent=message;
+ $("toast").hidden=false;
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>$("toast").hidden=true,2400);
+}
+
+function persist(next,allowRestore=false){
+ if(locked&&!allowRestore){
+  toast(t("loadError"));
+  return false;
+ }
+ if(!validState(next)){
+  toast(t("invalidFile"));
+  return false;
+ }
+
+ try{
+  localStorage.setItem(KEY,JSON.stringify(next));
+ }catch{
+  toast(t("storageError"));
+  return false;
+ }
+
+ state=next;
+
+ if(allowRestore)locked=false;
+
+ return true;
+}
+
+function change(mutator){
+ const next=clone(state);
+ mutator(next);
+ return persist(next);
+}
+
+function option(value,label){
+ return `<option value="${esc(value)}">${esc(label)}</option>`;
+}
+
+function setOptions(el,options,fallback){
+ const previous=el.value;
+ el.innerHTML=options.map(o=>option(o[0],o[1])).join("");
+ el.value=options.some(o=>String(o[0])===previous)?
+ previous:String(fallback);
+}
+
+function ratingOptions(selected){
+ return [1,2,3,4,5].map(n=>
+ `<option value="${n}" ${n===selected?"selected":""}>${esc(t("desire"+n))}</option>`
+ ).join("");
+}
+
+function updateStatic(){
+ document.documentElement.lang=state.lang;
+ document.documentElement.dataset.theme=state.theme;
+
+ $("themeColor").content=state.theme==="dark"?
+ "#0c1421":"#f5f7fa";
+
+ $("langBtn").textContent=state.lang==="ja"?"EN":"JP";
+
+ $("themeBtn").textContent=state.lang==="ja"?
+ (state.theme==="dark"?"ライト":"ダーク"):
+ (state.theme==="dark"?"Light":"Dark");
+
+ document.querySelectorAll("[data-t]").forEach(el=>{
+  el.textContent=t(el.dataset.t);
+ });
+
+ document.querySelectorAll("[data-p]").forEach(el=>{
+  el.placeholder=t(el.dataset.p);
+ });
+
+ $("formTitle").textContent=t(editId?"editTitle":"addTitle");
+ $("saveBtn").textContent=t(editId?"update":"save");
+
+ setOptions($("desire"),
+  [1,2,3,4,5].map(n=>[n,t("desire"+n)]),3);
+
+ setOptions($("filter"),
+  ["all","pending","bought","skipped"].map(k=>[k,t(k)]),"all");
+
+ setOptions($("sort"),
+  ["newest","oldest","low","high","targetFirst"].map(k=>[k,t(k)]),"newest");
+
+ const categories=[
+  ...["books","clothes","food","electronics","daily","other"].map(t),
+  ...state.items.map(x=>x.category).filter(Boolean)
+ ];
+
+ $("categories").innerHTML=[...new Set(categories)]
+ .map(c=>option(c,c)).join("");
+
+ $("warning").hidden=!locked;
+ $("warning").textContent=locked?t("loadError"):"";
+ $("saveBtn").disabled=locked;
+}
+
+function showPage(next){
+ if(!["add","review","list","settings"].includes(next))return;
+ page=next;
+
+ document.querySelectorAll(".page").forEach(el=>{
+  el.hidden=el.id!==page+"Page";
+ });
+
+ document.querySelectorAll("[data-page]").forEach(el=>{
+  el.classList.toggle("active",el.dataset.page===page);
+ });
+
+ render();
+}
+
+function isReady(x){
+ return x.status==="pending"&&Date.now()>=Date.parse(x.reviewAt);
+}
+
+function reached(x){
+ return x.target!==null&&x.current<=x.target;
+}
+
+function renderStats(){
+ const pending=state.items.filter(x=>x.status==="pending");
+ const skipped=state.items.filter(x=>x.status==="skipped");
+
+ $("pendingCount").textContent=pending.length;
+ $("pendingTotal").textContent=money(
+ pending.reduce((sum,x)=>sum+x.current,0));
+
+ $("reviewCount").textContent=pending.filter(isReady).length;
+
+ $("skippedTotal").textContent=money(
+ skipped.reduce((sum,x)=>sum+(x.decisionPrice??0),0));
+}
+
+function priceChips(x){
+ let html="";
+
+ if(x.original!==null&&x.original>0){
+  const difference=x.original-x.current;
+
+  if(difference>0){
+   const percent=(difference/x.original*100).toFixed(1);
+   html+=`<span class="chip green">${esc(t("discount"))}
+    ${esc(money(difference))} (${percent}%)</span>`;
+  }else if(difference<0){
+   html+=`<span class="chip danger">${esc(t("priceIncrease"))}
+    ${esc(money(-difference))}</span>`;
+  }
+ }
+
+ if(x.target!==null){
+  if(reached(x)){
+   html+=`<span class="chip green">${esc(t("targetReached"))}</span>`;
+  }else{
+   html+=`<span class="chip">${esc(t("targetRemaining"))}
+    ${esc(money(x.current-x.target))}</span>`;
+  }
+ }
+
+ return html;
+}
+
+function actionButton(action,x,label,extra=""){
+ return `<button data-action="${esc(action)}"
+  data-id="${esc(x.id)}" ${extra}>${esc(t(label))}</button>`;
+}
+
+function productBody(x){
+ const meta=[x.store,x.category].filter(Boolean).join(" · ");
+
+ const link=safeUrl(x.url);
+
+ return `
+ <div class="entry-head">
+  <div class="grow">
+   <h3>${esc(x.name)}</h3>
+   ${meta?`<div class="meta">${esc(meta)}</div>`:""}
+  </div>
+  <span class="chip status">${esc(t(x.status))}</span>
+ </div>
+ <div class="price">${esc(money(x.current))}</div>
+ ${x.original!==null?
+ `<div class="original">${esc(t("original"))}:
+ ${esc(money(x.original))}</div>`:""}
+ ${x.target!==null?
+ `<div class="meta">${esc(t("target"))}:
+ ${esc(money(x.target))}</div>`:""}
+ <div>${priceChips(x)}</div>
+ <div class="meta">${esc(t("initialDesire"))}: ${x.initialDesire}/5</div>
+ <div class="meta">${esc(t("desire"))}: ${x.desire}/5</div>
+ ${x.reason?`<div class="note">${esc(t("reason"))}: ${esc(x.reason)}</div>`:""}
+ ${link?`<p style="margin-top:9px"><a href="${esc(link)}"
+ target="_blank" rel="noopener noreferrer">${esc(t("productLink"))}</a></p>`:""}
+ `;
+}
+
+function historyBody(x){
+ const prices=x.priceHistory.slice().reverse().map(h=>
+ `<div class="history">
+ ${esc(fmtDate(h.at))}<br>
+ <strong>${esc(money(h.price))}</strong>
+ </div>`
+ ).join("");
+
+ const decisions=x.decisions.slice().reverse().map(h=>
+ `<div class="history">
+ ${esc(fmtDate(h.at))}<br>
+ <strong>${esc(t(h.action))}</strong> ·
+ ${esc(money(h.price))} · ${esc(t("desire"))}: ${h.desire}/5
+ ${h.reason?`<div class="note">${esc(h.reason)}</div>`:""}
+ </div>`
+ ).join("");
+
+ return `
+ <details>
+  <summary>${esc(t("priceHistory"))} (${x.priceHistory.length})</summary>
+  ${prices}
+ </details>
+ <details>
+  <summary>${esc(t("decisionHistory"))} (${x.decisions.length})</summary>
+  ${decisions}
+ </details>`;
+}
+
+function itemCard(x){
+ return `
+ <article class="entry">
+  ${productBody(x)}
+  ${x.memo?`<div class="note">${esc(t("memo"))}: ${esc(x.memo)}</div>`:""}
+  <div class="meta">${esc(t("registered"))}: ${esc(fmtDate(x.createdAt))}</div>
+  ${x.status==="pending"?
+  `<div class="meta">${esc(t("nextReview"))}: ${esc(fmtDate(x.reviewAt))}</div>`:""}
+  ${historyBody(x)}
+  <div class="actions">
+   ${actionButton("edit",x,"edit")}
+   ${x.status!=="pending"?actionButton("reopen",x,"reopen"):""}
+   ${actionButton("delete",x,"delete",'class="danger"')}
+  </div>
+ </article>`;
+}
+
+function captureReviewDrafts(){
+ document.querySelectorAll(".review-entry").forEach(el=>{
+  const desire=el.querySelector(".review-rating");
+  const price=el.querySelector(".review-price");
+  const reason=el.querySelector(".review-reason");
+
+  if(desire&&price&&reason){
+   reviewDrafts.set(el.dataset.id,{
+    desire:Number(desire.value),
+    price:price.value,
+    reason:reason.value
+   });
+  }
+ });
+}
+
+function reviewCard(x){
+ const draft=reviewDrafts.get(x.id)||
+ {desire:x.desire,price:x.current,reason:""};
+
+ return `
+ <article class="entry review-entry" data-id="${esc(x.id)}">
+  ${productBody(x)}
+  <div class="review">
+   <div class="review-title">${esc(t("morningTitle"))}</div>
+   <p class="hint">${esc(t("reviewQuestion"))}</p>
+   <div class="meta">${esc(t("previousDesire"))}: ${x.desire}/5</div>
+
+   <label>${esc(t("reviewDesire"))}
+    <select class="review-rating">
+     ${ratingOptions(draft.desire)}
+    </select>
+   </label>
+
+   <div class="meta desire-delta"></div>
+
+   <label>${esc(t("reviewPrice"))}
+    <input class="review-price" type="number"
+     inputmode="numeric" min="0" max="999999999"
+     step="1" value="${esc(draft.price)}" required>
+   </label>
+
+   <label>${esc(t("reviewReason"))}
+    <textarea class="review-reason"
+     maxlength="3000">${esc(draft.reason)}</textarea>
+   </label>
+
+   <div class="grid3" style="margin-top:12px">
+    ${actionButton("buy",x,"buy",'class="primary"')}
+    ${actionButton("hold",x,"hold")}
+    ${actionButton("skip",x,"skip")}
+   </div>
+  </div>
+ </article>`;
+}
+
+function updateDelta(el){
+ const x=state.items.find(i=>i.id===el.dataset.id);
+ if(!x)return;
+
+ const rating=Number(el.querySelector(".review-rating").value);
+ const difference=rating-x.desire;
+ const target=el.querySelector(".desire-delta");
+
+ target.textContent=t("desireChange")+": "+
+ x.desire+" → "+rating+
+ " ("+(difference>0?"+":"")+difference+")";
+
+ target.className="meta desire-delta "+
+ (difference<0?"green":difference>0?"orange":"");
+}
+
+function renderReviews(){
+ const ready=state.items.filter(isReady)
+ .sort((a,b)=>Date.parse(a.reviewAt)-Date.parse(b.reviewAt));
+
+ const waiting=state.items.filter(x=>x.status==="pending"&&!isReady(x))
+ .sort((a,b)=>Date.parse(a.reviewAt)-Date.parse(b.reviewAt));
+
+ $("reviewList").innerHTML=ready.length?
+ ready.map(reviewCard).join(""):
+ `<div class="empty">${esc(t("noReview"))}</div>`;
+
+ $("waitingList").innerHTML=waiting.length?
+ waiting.map(x=>`
+ <article class="entry">
+  ${productBody(x)}
+  <div class="meta">${esc(t("nextReview"))}:
+   ${esc(fmtDate(x.reviewAt))}</div>
+  <div class="actions">${actionButton("edit",x,"edit")}</div>
+ </article>`).join(""):
+ `<div class="empty">${esc(t("noWaiting"))}</div>`;
+
+ document.querySelectorAll(".review-entry").forEach(updateDelta);
+}
+
+function renderItems(){
+ const query=$("search").value.trim().toLowerCase();
+ const filter=$("filter").value;
+ const sort=$("sort").value;
+
+ let items=state.items.filter(x=>{
+  const content=[x.name,x.store,x.category,x.memo,x.reason]
+   .join(" ").toLowerCase();
+
+  return (!query||content.includes(query))&&
+   (filter==="all"||filter===x.status);
+ });
+
+ items.sort((a,b)=>{
+  switch(sort){
+   case "oldest":
+    return Date.parse(a.createdAt)-Date.parse(b.createdAt);
+   case "low":
+    return a.current-b.current;
+   case "high":
+    return b.current-a.current;
+   case "targetFirst":
+    return Number(reached(b))-Number(reached(a))||
+     Date.parse(b.createdAt)-Date.parse(a.createdAt);
+   default:
+    return Date.parse(b.createdAt)-Date.parse(a.createdAt);
+  }
+ });
+
+ $("resultCount").textContent=state.lang==="ja"?
+ items.length+"件":
+ items.length+(items.length===1?" item":" items");
+
+ $("itemList").innerHTML=items.length?
+ items.map(itemCard).join(""):
+ `<div class="empty">${esc(t(state.items.length?"noResults":"empty"))}</div>`;
+}
+
+function render(){
+ updateStatic();
+ renderStats();
+
+ if(page==="review")renderReviews();
+ if(page==="list")renderItems();
+}
+
+function resetForm(){
+ editId=null;
+ $("itemForm").reset();
+ $("desire").value="3";
+ $("moreFields").open=false;
+ $("cancelEdit").hidden=true;
+ updateStatic();
+}
+
+function parseOptionalPrice(field){
+ return $(field).value.trim()===""?
+ null:Number($(field).value);
+}
+
+$("itemForm").addEventListener("submit",event=>{
+ event.preventDefault();
+
+ if(locked){
+  toast(t("loadError"));
+  return;
+ }
+
+ const name=$("name").value.trim();
+ const current=Number($("current").value);
+ const original=parseOptionalPrice("original");
+ const target=parseOptionalPrice("target");
+ const desire=Number($("desire").value);
+ const rawUrl=$("url").value.trim();
+
+ if(!name){
+  toast(t("invalidName"));
+  return;
+ }
+
+ if($("current").value.trim()===""||
+    !validPrice(current)||
+    (original!==null&&!validPrice(original))||
+    (target!==null&&!validPrice(target))||
+    !validRating(desire)){
+  toast(t("invalidPrice"));
+  return;
+ }
+
+ if(rawUrl&&!safeUrl(rawUrl)){
+  toast(t("invalidUrl"));
+  return;
+ }
+
+ const values={
+  name,
+  current,
+  original,
+  target,
+  desire,
+  store:$("store").value.trim(),
+  category:$("category").value.trim(),
+  url:safeUrl(rawUrl),
+  reason:$("reason").value.trim(),
+  memo:$("memo").value.trim()
+ };
+
+ const stamp=now();
+ const previousId=editId;
+
+ const ok=change(next=>{
+  if(editId){
+   const x=next.items.find(i=>i.id===editId);
+   if(!x)return;
+
+   if(x.current!==current){
+    x.priceHistory.push({at:stamp,price:current});
+   }
+
+   Object.assign(x,values,{updatedAt:stamp});
+  }else{
+   next.items.push({
+    ...values,
+    id:id(),
+    initialDesire:desire,
+    status:"pending",
+    createdAt:stamp,
+    updatedAt:stamp,
+    reviewAt:nextMorning(),
+    decisionPrice:null,
+    priceHistory:[{at:stamp,price:current}],
+    decisions:[{
+     at:stamp,
+     action:"pending",
+     desire,
+     price:current,
+     reason:values.reason
+    }]
+   });
+  }
+ });
+
+ if(ok){
+  if(previousId)reviewDrafts.delete(previousId);
+  resetForm();
+  $("search").value="";
+  $("filter").value="all";
+  showPage("list");
+  toast(t("saved"));
+  window.scrollTo(0,0);
+ }
+});
+
+function startEdit(x){
+ if(locked){
+  toast(t("loadError"));
+  return;
+ }
+
+ editId=x.id;
+
+ for(const k of [
+  "name","current","original","target","store",
+  "category","url","reason","memo","desire"
+ ]){
+  $(k).value=x[k]??"";
+ }
+
+ $("cancelEdit").hidden=false;
+ $("moreFields").open=true;
+ showPage("add");
+ window.scrollTo(0,0);
+}
+
+function decide(button,x,action){
+ if(locked||!isReady(x))return;
+
+ const el=button.closest(".review-entry");
+ if(!el)return;
+
+ const priceInput=el.querySelector(".review-price");
+ const price=Number(priceInput.value);
+ const desire=Number(el.querySelector(".review-rating").value);
+ const reason=el.querySelector(".review-reason").value.trim();
+
+ if(priceInput.value.trim()===""||
+ !validPrice(price)||!validRating(desire)){
+  toast(t("invalidPrice"));
+  return;
+ }
+
+ if(action==="buy"&&!confirm(t("confirmBuy")))return;
+
+ captureReviewDrafts();
+
+ const stamp=now();
+
+ const ok=change(next=>{
+  const item=next.items.find(i=>i.id===x.id);
+  if(!item)return;
+
+  if(item.current!==price){
+   item.priceHistory.push({at:stamp,price});
+  }
+
+  item.current=price;
+  item.desire=desire;
+  item.updatedAt=stamp;
+
+  if(action==="hold"){
+   item.status="pending";
+   item.reviewAt=nextMorning();
+   item.decisionPrice=null;
+  }else{
+   item.status=action==="buy"?"bought":"skipped";
+   item.decisionPrice=price;
+  }
+
+  item.decisions.push({
+   at:stamp,
+   action:action==="hold"?"hold":item.status,
+   price,
+   desire,
+   reason
+  });
+ });
+
+ if(ok){
+  reviewDrafts.delete(x.id);
+  render();
+  toast(t("reviewed"));
+ }
+}
+
+function exportBackup(){
+ if(locked){
+  toast(t("loadError"));
+  return;
+ }
+
+ const payload={
+  ...state,
+  version:VERSION,
+  exportedAt:now()
+ };
+
+ const blob=new Blob(
+  [JSON.stringify(payload,null,2)],
+  {type:"application/json"}
+ );
+
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+
+ a.href=url;
+ a.download="price-os-backup-"+localStamp()+".json";
+
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+
+ toast(t("exportSuccess"));
+}
+
+$("importFile").addEventListener("change",async event=>{
+ const file=event.target.files[0];
+ if(!file)return;
+
+ try{
+  if(file.size>20*1024*1024)throw new Error("Large file");
+
+  const parsed=JSON.parse(await file.text());
+
+  if(!validState(parsed)){
+   toast(t("invalidFile"));
+   return;
+  }
+
+  if(!confirm(t("confirmImport")))return;
+
+  if(persist(parsed,true)){
+   reviewDrafts.clear();
+   resetForm();
+   $("search").value="";
+   $("filter").value="all";
+   showPage("list");
+   toast(t("importSuccess"));
+  }
+ }catch{
+  toast(t("invalidFile"));
+ }finally{
+  event.target.value="";
+ }
+});
+
+$("langBtn").addEventListener("click",()=>{
+ if(page==="review")captureReviewDrafts();
+
+ if(change(next=>{
+  next.lang=next.lang==="ja"?"en":"ja";
+ }))render();
+});
+
+$("themeBtn").addEventListener("click",()=>{
+ if(page==="review")captureReviewDrafts();
+
+ if(change(next=>{
+  next.theme=next.theme==="dark"?"light":"dark";
+ }))render();
+});
+
+$("cancelEdit").addEventListener("click",()=>{
+ resetForm();
+ showPage("list");
+});
+
+$("search").addEventListener("input",renderItems);
+$("filter").addEventListener("change",renderItems);
+$("sort").addEventListener("change",renderItems);
+
+document.addEventListener("change",event=>{
+ if(event.target.matches(".review-rating")){
+  const el=event.target.closest(".review-entry");
+  updateDelta(el);
+ }
+});
+
+document.addEventListener("click",event=>{
+ const button=event.target.closest("button");
+ if(!button)return;
+
+ if(button.dataset.page){
+  if(page==="review")captureReviewDrafts();
+  showPage(button.dataset.page);
+  return;
+ }
+
+ const action=button.dataset.action;
+ if(!action)return;
+
+ if(action==="openReview"){
+  showPage("review");
+  return;
+ }
+
+ if(action==="export"){
+  exportBackup();
+  return;
+ }
+
+ if(action==="import"){
+  $("importFile").click();
+  return;
+ }
+
+ const x=state.items.find(i=>i.id===button.dataset.id);
+
+ if(!x||locked)return;
+
+ if(action==="edit"){
+  if(page==="review")captureReviewDrafts();
+  startEdit(x);
+ }
+
+ if(action==="delete"){
+  if(!confirm(t("confirmDelete")))return;
+
+  if(change(next=>{
+   next.items=next.items.filter(i=>i.id!==x.id);
+  })){
+   reviewDrafts.delete(x.id);
+
+   if(editId===x.id)resetForm();
+
+   render();
+   toast(t("deleted"));
+  }
+ }
+
+ if(action==="reopen"){
+  if(change(next=>{
+   const item=next.items.find(i=>i.id===x.id);
+   item.status="pending";
+   item.decisionPrice=null;
+   item.reviewAt=nextMorning();
+   item.updatedAt=now();
+
+   item.decisions.push({
+    at:now(),
+    action:"reopen",
+    price:item.current,
+    desire:item.desire,
+    reason:""
+   });
+  })){
+   render();
+   toast(t("reopened"));
+  }
+ }
+
+ if(["buy","hold","skip"].includes(action)){
+  decide(button,x,action);
+ }
+});
+
+function refreshTime(){
+ renderStats();
+
+ if(page==="review"){
+  captureReviewDrafts();
+  renderReviews();
+ }
+}
+
+document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden)refreshTime();
+});
+
+window.addEventListener("pageshow",refreshTime);
+
+setInterval(()=>{
+ renderStats();
+
+ if(page==="review"){
+  const readyCount=state.items.filter(isReady).length;
+  const visibleCount=document.querySelectorAll(".review-entry").length;
+
+  if(readyCount!==visibleCount)refreshTime();
+ }
+},30000);
+
+resetForm();
+showPage("add");
+</script>
+</body>
+</html>
