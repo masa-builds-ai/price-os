@@ -247,6 +247,39 @@ html[data-theme="dark"] #moreFields>summary{
  border-color:#87aeff;
  color:#eef4ff;
 }
+.review-time-row{
+ display:flex;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:8px;
+ margin:4px 0 14px;
+}
+.review-time-row label{
+ flex:1;
+ margin:0;
+ min-width:70px;
+ font-size:13px;
+}
+.review-time-row input{
+ width:112px;
+ flex:0 0 112px;
+ min-height:44px;
+ padding:8px 7px;
+ font-variant-numeric:tabular-nums;
+ text-align:center;
+}
+.review-time-row button{
+ min-height:44px;
+ padding:8px 12px;
+ color:var(--accent);
+ background:var(--soft);
+ font-size:13px;
+ font-weight:700;
+ white-space:nowrap;
+}
+.review-time-row input::-webkit-date-and-time-value{
+ text-align:center;
+}
 
 .entry{
  border:1px solid var(--line);
@@ -399,7 +432,7 @@ footer{
  <div>
   <h1>PRICE OS</h1>
   <p class="subtitle">Track. Reflect. Decide.</p>
-  <p class="version">v1.0.2</p>
+  <p class="version">v1.0.3</p>
  </div>
  <div class="controls">
   <button class="pill" id="langBtn">EN</button>
@@ -430,8 +463,8 @@ footer{
 
 <nav id="nav">
  <button data-page="add" data-t="add"></button>
- <button data-page="review" data-t="review"></button>
  <button data-page="list" data-t="items"></button>
+ <button data-page="review" data-t="review"></button>
  <button data-page="settings" data-t="settings"></button>
 </nav>
 
@@ -521,6 +554,15 @@ footer{
 <section id="reviewPage" class="page" hidden>
  <div class="card">
   <h2 data-t="morningTitle"></h2>
+
+  <div class="review-time-row">
+   <label for="reviewTime" data-t="reviewTimeLabel"></label>
+   <input type="time" id="reviewTime"
+    value="05:00" step="60" required>
+   <button type="button" id="saveReviewTime"
+    data-t="saveTime"></button>
+  </div>
+
   <p class="hint" data-t="morningHint"></p>
   <div id="reviewList"></div>
  </div>
@@ -580,7 +622,8 @@ footer{
 "use strict";
 
 const KEY="price_os_v1";
-const VERSION="1.0.2";
+const VERSION="1.0.3";
+const DEFAULT_REVIEW_TIME="05:00";
 const $=id=>document.getElementById(id);
 
 const TEXT={
@@ -621,6 +664,10 @@ const TEXT={
   cancel:"キャンセル",
   morningTitle:"翌朝レビュー",
   morningHint:"翌日に、もう一度価格と必要性を確認してから判断しましょう。",
+  reviewTimeLabel:"レビュー時刻",
+  saveTime:"保存",
+  timeSaved:"レビュー時刻を保存しました",
+  invalidTime:"有効な時刻を設定してください。",
   openReview:"レビューを開く",
   waiting:"レビュー待ち",
   waitingHint:"次回のレビュー時刻まで待機している商品です。",
@@ -730,6 +777,10 @@ const TEXT={
   cancel:"Cancel",
   morningTitle:"Morning Review",
   morningHint:"Review the price and whether you still need the item the next day.",
+  reviewTimeLabel:"Review time",
+  saveTime:"Save",
+  timeSaved:"Review time saved",
+  invalidTime:"Select a valid review time.",
   openReview:"Open review",
   waiting:"Waiting for review",
   waitingHint:"These items are waiting for their next review.",
@@ -810,7 +861,8 @@ function fresh(){
   app:"PRICE OS",
   items:[],
   lang:"ja",
-  theme:"light"
+  theme:"light",
+  reviewTime:DEFAULT_REVIEW_TIME
  };
 }
 
@@ -826,6 +878,18 @@ const decisionValues=["pending","bought","skipped","hold","reopen"];
 
 function validDate(s){
  return typeof s==="string"&&Number.isFinite(Date.parse(s));
+}
+
+function validReviewTime(value){
+ return typeof value==="string"&&
+ /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+
+function migrateState(data){
+ if(data.reviewTime===undefined){
+  data.reviewTime=DEFAULT_REVIEW_TIME;
+ }
+ return data;
 }
 
 function validPrice(n){
@@ -929,7 +993,9 @@ function validState(s){
  if(!s||s.schema!==1||s.app!=="PRICE OS"||
     !Array.isArray(s.items)||
     !["ja","en"].includes(s.lang)||
-    !["light","dark"].includes(s.theme))return false;
+    !["light","dark"].includes(s.theme)||
+    (s.reviewTime!==undefined&&
+    !validReviewTime(s.reviewTime)))return false;
 
  const ids=new Set();
 
@@ -983,7 +1049,7 @@ try{
  if(raw!==null){
   const data=JSON.parse(raw);
   if(!validState(data))throw new Error("Invalid state");
-  state=data;
+  state=migrateState(data);
  }
 }catch{
  locked=true;
@@ -1013,9 +1079,47 @@ function now(){
 
 function nextMorning(){
  const d=new Date();
+ const [hours,minutes]=state.reviewTime.split(":").map(Number);
  d.setDate(d.getDate()+1);
- d.setHours(5,0,0,0);
+ d.setHours(hours,minutes,0,0);
  return d.toISOString();
+}
+
+function applyReviewTime(value){
+ if(locked){
+  toast(t("loadError"));
+  return;
+ }
+
+ if(!validReviewTime(value)){
+  toast(t("invalidTime"));
+  return;
+ }
+
+ captureReviewDrafts();
+
+ const stamp=Date.now();
+ const [hours,minutes]=value.split(":").map(Number);
+
+ const ok=change(next=>{
+  next.reviewTime=value;
+
+  for(const item of next.items){
+   if(item.status!=="pending")continue;
+   if(Date.parse(item.reviewAt)<=stamp)continue;
+
+   const scheduled=new Date(item.reviewAt);
+   scheduled.setHours(hours,minutes,0,0);
+
+   item.reviewAt=scheduled.toISOString();
+   item.updatedAt=new Date(stamp).toISOString();
+  }
+ });
+
+ if(ok){
+  render();
+  toast(t("timeSaved"));
+ }
 }
 
 function money(n){
@@ -1074,6 +1178,8 @@ function persist(next,allowRestore=false){
   toast(t("invalidFile"));
   return false;
  }
+
+ next=migrateState(next);
 
  try{
   localStorage.setItem(KEY,JSON.stringify(next));
@@ -1160,6 +1266,8 @@ function updateStatic(){
  $("warning").textContent=locked?t("loadError"):"";
  $("saveBtn").disabled=locked;
  $("saveBtnBottom").disabled=locked;
+ $("reviewTime").disabled=locked;
+ $("saveReviewTime").disabled=locked;
 }
 
 function showPage(next){
@@ -1173,6 +1281,10 @@ function showPage(next){
  document.querySelectorAll("[data-page]").forEach(el=>{
   el.classList.toggle("active",el.dataset.page===page);
  });
+
+ if(page==="review"){
+  $("reviewTime").value=state.reviewTime;
+ }
 
  render();
 }
@@ -1693,6 +1805,7 @@ $("importFile").addEventListener("change",async event=>{
    resetForm();
    $("search").value="";
    $("filter").value="all";
+   $("reviewTime").value=state.reviewTime;
    showPage("list");
    toast(t("importSuccess"));
   }
@@ -1701,6 +1814,10 @@ $("importFile").addEventListener("change",async event=>{
  }finally{
   event.target.value="";
  }
+});
+
+$("saveReviewTime").addEventListener("click",()=>{
+ applyReviewTime($("reviewTime").value);
 });
 
 $("langBtn").addEventListener("click",()=>{
@@ -1898,6 +2015,7 @@ setInterval(()=>{
  }
 },30000);
 
+$("reviewTime").value=state.reviewTime;
 resetForm();
 showPage("add");
 </script>
