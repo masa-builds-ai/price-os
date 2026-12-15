@@ -196,6 +196,58 @@ select{
 .grow{flex:1;min-width:0}
 details{margin-top:12px}
 summary{cursor:pointer;color:var(--accent);font-size:13px;padding:5px 0}
+
+#moreFields{margin-top:12px}
+#moreFields>summary{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ list-style:none;
+ width:100%;
+ min-height:48px;
+ padding:12px 13px;
+ background:var(--soft);
+ border:1.5px solid var(--accent);
+ border-radius:10px;
+ color:var(--accent);
+ font-size:15px;
+ font-weight:700;
+ touch-action:manipulation;
+ -webkit-tap-highlight-color:transparent;
+}
+#moreFields>summary::-webkit-details-marker{display:none}
+#moreFields>summary::marker{content:""}
+#moreFields>summary:active{opacity:.75}
+#moreFields>summary .store-icon{
+ width:21px;
+ height:21px;
+ flex-shrink:0;
+}
+#moreFields>summary .more-label{
+ flex:1;
+ min-width:0;
+}
+#moreFields>summary .chevron{
+ width:10px;
+ height:10px;
+ border-right:2px solid currentColor;
+ border-bottom:2px solid currentColor;
+ transform:rotate(45deg);
+ margin:0 3px 5px 0;
+ flex-shrink:0;
+ transition:transform .15s ease;
+}
+#moreFields[open]>summary .chevron{
+ transform:rotate(225deg);
+ margin-top:5px;
+ margin-bottom:0;
+}
+html[data-theme="dark"] #moreFields>summary{
+ background:#294267;
+ border-color:#87aeff;
+ color:#eef4ff;
+}
+
 .entry{
  border:1px solid var(--line);
  background:var(--card);
@@ -347,7 +399,7 @@ footer{
  <div>
   <h1>PRICE OS</h1>
   <p class="subtitle">Track. Reflect. Decide.</p>
-  <p class="version">v1.0.0</p>
+  <p class="version">v1.0.1</p>
  </div>
  <div class="controls">
   <button class="pill" id="langBtn">EN</button>
@@ -414,7 +466,19 @@ footer{
    <button class="primary full" type="submit" id="saveBtn"></button>
 
    <details id="moreFields">
-    <summary data-t="more"></summary>
+    <summary>
+     <svg class="store-icon" viewBox="0 0 24 24"
+      fill="none" stroke="currentColor" stroke-width="1.7"
+      stroke-linecap="round" stroke-linejoin="round"
+      aria-hidden="true">
+      <path d="M3 9l2-6h14l2 6"/>
+      <path d="M3 9v2a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0V9z"/>
+      <path d="M5 14v7h14v-7"/>
+      <path d="M10 21v-6h4v6"/>
+     </svg>
+     <span class="more-label" data-t="more"></span>
+     <span class="chevron" aria-hidden="true"></span>
+    </summary>
 
     <label for="store" data-t="store"></label>
     <input id="store" maxlength="200" data-p="storePlaceholder">
@@ -434,6 +498,9 @@ footer{
 
     <label for="memo" data-t="memo"></label>
     <textarea id="memo" maxlength="5000"></textarea>
+
+    <button class="primary full" type="submit"
+     id="saveBtnBottom"></button>
    </details>
 
    <button id="cancelEdit" type="button" class="full"
@@ -494,7 +561,6 @@ footer{
   <h2 data-t="about"></h2>
   <p class="hint" data-t="aboutText"></p>
   <p class="hint" data-t="privacy"></p>
-  <p class="hint" data-t="skipNotice"></p>
  </div>
 </section>
 
@@ -511,7 +577,7 @@ footer{
 "use strict";
 
 const KEY="price_os_v1";
-const VERSION="1.0.0";
+const VERSION="1.0.1";
 const $=id=>document.getElementById(id);
 
 const TEXT={
@@ -604,9 +670,8 @@ const TEXT={
   export:"書き出し",
   import:"復元",
   about:"PRICE OSについて",
-  aboutText:"価格と購入したい理由を記録し、一晩考えることで、より納得できる購入判断を支援します。価格はすべて円で手動入力します。",
-  privacy:"商品情報やメモは端末内に保存されます。クラウド同期・自動価格取得・通知機能はありません。",
-  skipNotice:"見送り時の合計額は判断時の価格の合計であり、実際の貯金額ではありません。",
+  aboutText:"価格と購入したい理由を記録し、一晩考えることで、より納得できる購入判断を支援します。",
+  privacy:"商品情報やメモは端末内に保存されます。",
   confirmDelete:"この商品とすべての履歴を削除しますか？",
   confirmBuy:"購入済みとして記録しますか？",
   confirmImport:"現在のデータをバックアップファイルの内容で置き換えますか？ 先に現在のデータを書き出すことをおすすめします。",
@@ -713,9 +778,8 @@ const TEXT={
   export:"Export",
   import:"Restore",
   about:"About PRICE OS",
-  aboutText:"Track prices and purchase reasons, then sleep on your decisions. All prices are entered manually in Japanese yen.",
-  privacy:"Product data and notes are stored locally. Cloud sync, automatic price tracking and notifications are not included.",
-  skipNotice:"Skipped value is the total price at the time of skipping, not actual money saved.",
+  aboutText:"Track prices and purchase reasons, then sleep on your decisions.",
+  privacy:"Product data and notes are stored locally.",
   confirmDelete:"Delete this item and all its history?",
   confirmBuy:"Mark this item as purchased?",
   confirmImport:"Replace your current data with this backup? Exporting your current data first is recommended.",
@@ -960,7 +1024,7 @@ function setOptions(el,options,fallback){
 }
 
 function ratingOptions(selected){
- return [1,2,3,4,5].map(n=>
+ return [5,4,3,2,1].map(n=>
  `<option value="${n}" ${n===selected?"selected":""}>${esc(t("desire"+n))}</option>`
  ).join("");
 }
@@ -987,10 +1051,13 @@ function updateStatic(){
  });
 
  $("formTitle").textContent=t(editId?"editTitle":"addTitle");
- $("saveBtn").textContent=t(editId?"update":"save");
+
+ const saveLabel=t(editId?"update":"save");
+ $("saveBtn").textContent=saveLabel;
+ $("saveBtnBottom").textContent=saveLabel;
 
  setOptions($("desire"),
-  [1,2,3,4,5].map(n=>[n,t("desire"+n)]),3);
+  [5,4,3,2,1].map(n=>[n,t("desire"+n)]),3);
 
  setOptions($("filter"),
   ["all","pending","bought","skipped"].map(k=>[k,t(k)]),"all");
@@ -1009,6 +1076,7 @@ function updateStatic(){
  $("warning").hidden=!locked;
  $("warning").textContent=locked?t("loadError"):"";
  $("saveBtn").disabled=locked;
+ $("saveBtnBottom").disabled=locked;
 }
 
 function showPage(next){
